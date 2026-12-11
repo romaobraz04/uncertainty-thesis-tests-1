@@ -7,7 +7,7 @@ import os
 import subprocess
 from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
-from dataclasses import asdict
+from dataclasses import asdict, replace
 from itertools import product
 from pathlib import Path
 from statistics import median
@@ -66,7 +66,11 @@ def _phase_a(instance, method, deadline):
         model = build_master(instance)
     remaining = max(0.0, deadline - perf_counter())
     if method == "cg":
-        return solve_cg(model, time_limit=remaining, method="ipm")
+        result = solve_cg(model, time_limit=remaining, method="ipm")
+        if result.best_bound is None:
+            # The paper's spending equality and nonnegative leftover cost bound revenue.
+            result = replace(result, best_bound=-float(instance.budget * max(instance.revenue / instance.purchase)))
+        return result
     result = solve_sparse(model.cost, model.lower, model.upper, model.row_lower, model.row_upper,
                           model.starts, model.indices, model.values, time_limit=remaining,
                           method="ipm", role="direct")
@@ -214,6 +218,12 @@ def _acceptance(results):
 
 
 def _metadata_run(results, commit):
+    from .news_extension import BASE_SHORTAGE_RANGE, EXTENSION_STREAM, LISTING_COST_RANGE, SPACE_REQUIREMENT_RANGE
+    from .news_oos import OOS_SETTINGS
+    from .newsvendor_benders import BENDERS_RELATIVE_GAP
+    from .newsvendor_branch import BRANCH_RELATIVE_GAP, INTEGRAL_TOLERANCE, NODE_LIMIT
+    from .newsvendor_cg import KKT_SUPPORT_TOLERANCE, PRICING_TOLERANCE, STAGNATION_TOLERANCE
+
     path = results / "meta.json"
     saved = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
     setup = dict(upstream_commit=VENDOR_COMMIT, repository="romaobraz04/uncertainty-thesis-tests-1",
@@ -222,7 +232,13 @@ def _metadata_run(results, commit):
                  radius_values=RADII, tightness_values=TIGHTNESS, penalty_multipliers=PENALTIES,
                  pilot_limit=PILOT_LIMIT, baseline_median_gate=MEDIAN_LIMIT, phase_a_limit=A_LIMIT, phase_b_limit=B_LIMIT,
                  threads=THREADS, clock_tolerance_seconds=CLOCK_TOLERANCE_SECONDS, acceptance_tolerance=MATCH_TOLERANCE,
-                 phase_a_direct_lp="HiGHS IPM", phase_a_cg_lp="HiGHS IPM", phase_a_benders_lp="HiGHS dual simplex")
+                 phase_a_direct_lp="HiGHS IPM", phase_a_cg_lp="HiGHS IPM", phase_a_benders_lp="HiGHS dual simplex",
+                 cg_pricing_tolerance=PRICING_TOLERANCE, kkt_support_tolerance=KKT_SUPPORT_TOLERANCE,
+                 cg_stagnation_tolerance=STAGNATION_TOLERANCE, benders_gap=BENDERS_RELATIVE_GAP,
+                 branch_gap=BRANCH_RELATIVE_GAP, branch_integrality_tolerance=INTEGRAL_TOLERANCE, branch_node_limit=NODE_LIMIT,
+                 extension_stream=EXTENSION_STREAM, listing_range=LISTING_COST_RANGE, space_range=SPACE_REQUIREMENT_RANGE,
+                 base_shortage_range=BASE_SHORTAGE_RANGE, oos=OOS_SETTINGS,
+                 penalty_scope="One middle-radius, middle-shelf slice per retained size and seed. Base multiplier reuses B0 grid designs.")
     pending = path.with_suffix(".json.news.tmp")
     pending.write_text(json.dumps({**_metadata(), **saved, "git_commit": commit, "newsvendor": setup}, indent=2)+"\n", encoding="utf-8")
     pending.replace(path)
@@ -275,7 +291,7 @@ def _summaries(results):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("a", "b", "all", "summary"), default="all")
+    parser.add_argument("--phase", choices=("a", "b", "sensitivity", "all", "summary"), default="all")
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
     parser.add_argument("--retry-flagged", action="store_true")
@@ -296,14 +312,19 @@ def main():
             _batch(pool, results, "replication.csv", cases, A_LIMIT, commit, retry_flagged=args.retry_flagged)
         accepted = _acceptance(results)
         _summaries(results)
-        if args.phase in {"b", "all"}:
+        if args.phase in {"b", "sensitivity", "all"}:
             if not accepted:
                 raise RuntimeError("Replication acceptance is incomplete. See replication_acceptance.csv.")
             sizes = _pilot(pool, results, "B", B_SIZES, commit, args.retry_flagged)
-            cases = [_case("B", n,N,seed,radius,tight,1.0,method)
-                     for (n,N),seed,radius,tight,method in product(sizes,B_SEEDS,RADII,TIGHTNESS,B_METHODS)]
-            _batch(pool, results, "assortment.csv", cases, B_LIMIT, commit, retry_flagged=args.retry_flagged)
-            _summaries(results)
+            if args.phase != "sensitivity":
+                cases = [_case("B", n,N,seed,radius,tight,1.0,method)
+                         for (n,N),seed,radius,tight,method in product(sizes,B_SEEDS,RADII,TIGHTNESS,B_METHODS)]
+                _batch(pool, results, "assortment.csv", cases, B_LIMIT, commit, retry_flagged=args.retry_flagged)
+                _summaries(results)
+            sensitivity = [_case("P", n,N,seed,RADII[1],TIGHTNESS[1],penalty,"B0")
+                           for (n,N),seed,penalty in product(sizes,B_SEEDS,PENALTIES[:-1])]
+            _batch(pool, results, "news_penalty_sensitivity.csv", sensitivity, B_LIMIT, commit,
+                   retry_flagged=args.retry_flagged)
 
 
 if __name__ == "__main__":

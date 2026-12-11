@@ -244,10 +244,10 @@ def main() -> None:
     subprocess.run([sys.executable, "-m", "src.report_figures"], cwd=ROOT, check=True)
     report_dir = ROOT / "report"
     report_dir.mkdir(exist_ok=True)
-    _write_report(ROOT / "results", report_dir / "report.md")
+    _write_report(ROOT / "results", report_dir / "location_transportation.md")
     if pandoc := _pandoc():
-        subprocess.run([pandoc, "report.md", "--pdf-engine=xelatex", "-V", "geometry:a4paper,margin=15mm",
-                        "-V", "fontsize=10pt", "-V", "colorlinks=true", "-o", "report.pdf"], cwd=report_dir, check=True)
+        subprocess.run([pandoc, "location_transportation.md", "--pdf-engine=xelatex", "-V", "geometry:a4paper,margin=15mm",
+                        "-V", "fontsize=10pt", "-V", "colorlinks=true", "-o", "location_transportation.pdf"], cwd=report_dir, check=True)
 
 
 if __name__ == "__main__":
