@@ -1,0 +1,224 @@
+{
+  "solver": {
+    "name": "HiGHS via PuLP",
+    "version": "1.13.1",
+    "highspy_version": "1.13.1",
+    "pulp_version": "3.3.0",
+    "tolerances": {
+      "mip_rel_gap": 1e-09,
+      "mip_abs_gap": 0.0,
+      "mip_feasibility_tolerance": 1e-09,
+      "primal_feasibility_tolerance": 1e-09,
+      "dual_feasibility_tolerance": 1e-09
+    },
+    "options": {
+      "threads": 1,
+      "random_seed": 0
+    }
+  },
+  "machine": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "architecture": "ARM64",
+    "processor": "ARMv8 (64-bit) Family 8 Model 1 Revision 201, Qualcomm Technologies Inc",
+    "logical_cpus": 12
+  },
+  "python": "3.12.10",
+  "numpy": "2.3.3",
+  "calibration": {
+    "facilities": 8,
+    "customers": 15,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "budgets": [
+      0,
+      4
+    ],
+    "fixed_scale": 0.45,
+    "capacity_scale": 0.3,
+    "open_share_target": [
+      0.3,
+      0.6
+    ],
+    "max_shortage_rate": 0.05,
+    "stress_price_increases": [
+      0,
+      1,
+      3,
+      7
+    ],
+    "stress_price_sample_seed": 550,
+    "stress_price_sample_count": 8192,
+    "stress_price_grid": [
+      0,
+      1,
+      1.5,
+      2.5,
+      4.5,
+      6
+    ],
+    "stress_price_grid_facilities": 5,
+    "absolute_validation_tolerance": 1e-07,
+    "relative_validation_tolerance": 1e-09
+  },
+  "decomposition": {
+    "relative_gap": 1e-06
+  },
+  "pytest": {
+    "absolute_tolerance": 1e-07,
+    "relative_tolerance": 1e-09,
+    "decomposition_relative_tolerance": 1e-06,
+    "decomposition_feasibility_tolerance": 1e-07
+  },
+  "experiments": {
+    "time_limit_seconds": 600.0,
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "e1_size": [
+      4,
+      8
+    ],
+    "e1_budgets": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "e2_sizes": [
+      [
+        5,
+        10
+      ],
+      [
+        8,
+        15
+      ],
+      [
+        10,
+        20
+      ],
+      [
+        12,
+        30
+      ]
+    ],
+    "e2_budget_rule": "1, ceil(J/4), ceil(J/2)",
+    "e2_largest_size_rule": "Run both algorithms at seed 1 and ceil(J/2); drop the rest of the size if a pilot reaches the time limit.",
+    "e3_sizes": [
+      [
+        8,
+        15
+      ],
+      [
+        10,
+        20
+      ]
+    ],
+    "e3_design_budget_rule": "0, 1, ceil(J/4), ceil(J/2)",
+    "e3_design_source": "Reuse matching E2 C&CG designs, including identified time-limit incumbents.",
+    "e3_sample_count_per_sampler": 2000,
+    "e3_shortage_tolerance": 1e-07,
+    "e3_sampling_streams": {
+      "uniform": 1,
+      "stress": 2
+    },
+    "e3_rng_entropy": [
+      "I",
+      "J",
+      "seed",
+      "stream"
+    ],
+    "e3_standard_deviation": "population standard deviation (ddof=0)",
+    "e3_percentile_method": "linear",
+    "e4": "omitted (optional)"
+  },
+  "experiment_recovery": {
+    "time_limit_seconds": 600.0,
+    "timing_grace_seconds": 1.0,
+    "e2_original_runs": "e2_runs.csv",
+    "e2_timing_retries": "e2_timing_retries.csv",
+    "e2_retry_rule": "Repeat time-limit rows whose recorded elapsed time exceeds the configured limit plus the grace. Keep the original rows and prefer retries in the summary.",
+    "e2_retry_idle_standby": "Inhibited on Windows for the recovery process.",
+    "e3_original_evaluations": "e3_evaluations.csv",
+    "e3_recovery_evaluations": "e3_worst_case_recovery.csv",
+    "e3_recovery_rule": "Enumerate full-budget binary scenarios on the unchanged original fixed design, pricing each by recourse LP.",
+    "e3_certified_design_evaluations": "e3_design_retries.csv",
+    "e3_design_source": "Use original C&CG designs unless an E2 timing retry certifies a design and all its E3 evaluations finish. Reuse the same draws for each instance."
+  },
+  "finite_experiment": {
+    "sizes": [
+      [
+        8,
+        15
+      ],
+      [
+        10,
+        20
+      ]
+    ],
+    "scenario_counts": [
+      200,
+      1000,
+      5000
+    ],
+    "seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "time_limit_seconds": 600.0,
+    "relative_gap_and_regret_tolerance": 1e-06,
+    "small_set_fraction_threshold": 0.1,
+    "uniform_stream": 1,
+    "sample_entropy": [
+      "I",
+      "J",
+      "seed",
+      "uniform_stream"
+    ],
+    "nested_scenario_counts": true,
+    "reduction_streams": {
+      "random": 101,
+      "kmedoids": 102
+    },
+    "reduction_entropy": [
+      "I",
+      "J",
+      "N",
+      "seed",
+      "method_stream"
+    ],
+    "kmedoids_metric": "Euclidean distance on unscaled demand vectors",
+    "kmedoids_initialization": "seeded k-medoids++",
+    "kmedoids_max_iterations": 100,
+    "ccg_initial_scenario_index": 0,
+    "reduced_solve": "Solve one explicit scenario master and evaluate all full-set scenarios with reusable LPs.",
+    "runtime": "Includes selection, solve and full-set evaluation. Common sample generation is excluded. Active-set discovery is also recorded and added in a separate total."
+  }
+}

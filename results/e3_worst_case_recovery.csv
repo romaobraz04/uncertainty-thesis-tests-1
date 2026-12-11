@@ -1,0 +1,2 @@
+I,J,gamma_design,seed,evaluation,gamma_eval,status,sample_count,mean_total_cost,std_total_cost,p95_total_cost,shortage_frequency,evaluation_time,design_status,design_gap,error,method,enumerated_scenarios
+10,20,10,1,worst_case,10,optimal,1,5022.160821025391,0.0,5022.160821025391,0.0,137.96472849999554,time_limit,0.002974776374442234,,maximal_scenario_enumeration,184756

@@ -1,0 +1,15 @@
+parameter,value
+coordinate_lower,0
+coordinate_upper,1
+coordinate_dimension,2
+distance_scale,10
+nominal_demand_lower,20
+nominal_demand_upper,60
+deviation_scale,0.5
+facility_limit_lower,0.4
+facility_limit_upper,0.8
+penalty_scale,5
+fixed_cost_scale,0.45
+capacity_cost_scale,0.3
+decomposition_relative_gap,1e-06
+wall_limit_seconds,600

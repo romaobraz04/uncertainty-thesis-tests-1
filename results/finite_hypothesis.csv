@@ -1,0 +1,6 @@
+test,criterion,expected,assessed,supported,verdict
+small_master,k/N <= 0.1,30,30,30,confirmed
+active_set_sufficient,Restricted optimum and full-set regret within tolerance,30,30,30,confirmed
+random_positive_regret,Full-set regret above relative tolerance,30,30,30,confirmed
+kmedoids_positive_regret,Full-set regret above relative tolerance,30,30,30,confirmed
+combined,All component checks on every case,30,,,confirmed

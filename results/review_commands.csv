@@ -1,0 +1,46 @@
+command,return_code,output_line
+python -m pytest -v --color=no,0,============================= test session starts =============================
+python -m pytest -v --color=no,0,"platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Program Files\Python312\python.exe"
+python -m pytest -v --color=no,0,cachedir: .pytest_cache
+python -m pytest -v --color=no,0,rootdir: C:\thesis-tests
+python -m pytest -v --color=no,0,configfile: pyproject.toml
+python -m pytest -v --color=no,0,testpaths: tests
+python -m pytest -v --color=no,0,collecting ... collected 36 items
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[0-1] PASSED [  2%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[1-2] PASSED [  5%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[2-3] PASSED [  8%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[3-1] PASSED [ 11%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[4-2] PASSED [ 13%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[5-3] PASSED [ 16%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[6-1] PASSED [ 19%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[7-2] PASSED [ 22%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[8-3] PASSED [ 25%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[9-1] PASSED [ 27%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[10-2] PASSED [ 30%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[11-3] PASSED [ 33%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[12-1] PASSED [ 36%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[13-2] PASSED [ 38%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[14-3] PASSED [ 41%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[15-1] PASSED [ 44%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[16-2] PASSED [ 47%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[17-3] PASSED [ 50%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[18-1] PASSED [ 52%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_decompositions_match_enumeration[19-2] PASSED [ 55%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_benders_repeated_scenario_can_need_another_cut PASSED [ 58%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_zero_time_limit_returns_a_certified_incumbent[solve_benders] PASSED [ 61%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_zero_time_limit_returns_a_certified_incumbent[solve_ccg] PASSED [ 63%]
+python -m pytest -v --color=no,0,tests/test_decomposition.py::test_timed_out_master_updates_only_with_reported_lower_bound PASSED [ 66%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_finite_ccg_matches_explicit_master PASSED [ 69%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_finite_evaluation_matches_independent_primal_lps PASSED [ 72%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_active_set_can_reconstruct_the_unique_full_solution PASSED [ 75%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_finite_ccg_zero_limit_returns_the_closed_design PASSED [ 77%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_single_medoid_minimizes_l2_distance_sum PASSED [ 80%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_reducers_return_reproducible_distinct_sample_indices[random_subset] PASSED [ 83%]
+python -m pytest -v --color=no,0,tests/test_finite_ccg.py::test_reducers_return_reproducible_distinct_sample_indices[kmedoids_subset] PASSED [ 86%]
+python -m pytest -v --color=no,0,tests/test_models.py::test_recourse_strong_duality_on_100_random_inputs PASSED [ 88%]
+python -m pytest -v --color=no,0,tests/test_models.py::test_separation_matches_brute_force PASSED         [ 91%]
+python -m pytest -v --color=no,0,tests/test_models.py::test_gamma_zero_equals_nominal PASSED              [ 94%]
+python -m pytest -v --color=no,0,tests/test_models.py::test_deterministic_equivalent_is_nondecreasing_in_gamma PASSED [ 97%]
+python -m pytest -v --color=no,0,tests/test_models.py::test_deterministic_equivalent_handles_an_unused_binary_variable PASSED [100%]
+python -m pytest -v --color=no,0,======================= 36 passed in 119.90s (0:01:59) ========================
+git log -5,128,fatal: not a git repository (or any of the parent directories): .git
