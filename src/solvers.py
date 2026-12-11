@@ -3,10 +3,13 @@
 from importlib.metadata import version
 from math import isfinite, isnan
 from time import perf_counter
+from dataclasses import dataclass
 
 import highspy
 import numpy as np
 import pulp
+
+from .news_audit import THREADS, profile_call
 
 TOLERANCES = {
     "mip_rel_gap": 1e-9,
@@ -136,3 +139,83 @@ def solver_metadata() -> dict:
         "tolerances": TOLERANCES.copy(),
         "options": SOLVER_OPTIONS.copy(),
     }
+
+
+@dataclass(frozen=True)
+class SparseResult:
+    """Directional bound, primal solution and LP row duals from HiGHS."""
+
+    status: str
+    objective: float | None = None
+    best_bound: float | None = None
+    primal: np.ndarray | None = None
+    row_duals: np.ndarray | None = None
+    iterations: int = 0
+    nodes: int = 0
+
+
+def solve_sparse(cost, lower, upper, row_lower, row_upper, starts, indices, values, *,
+                 time_limit=None, integer_columns=None, method=None, role="master") -> SparseResult:
+    """Solve a sparse columnwise minimization model through the native HiGHS API."""
+    begin = perf_counter()
+    if time_limit is not None and time_limit <= 0:
+        return SparseResult("time_limit")
+    integer_columns = np.asarray(() if integer_columns is None else integer_columns, dtype=np.int32)
+    mip = bool(integer_columns.size)
+    with profile_call(role) as timing:
+        native = highspy.Highs()
+        native.setOptionValue("output_flag", False)
+        for key, value in {**TOLERANCES, **SOLVER_OPTIONS, "threads": THREADS}.items():
+            native.setOptionValue(key, value)
+        if method is not None and not mip:
+            if method in {"simplex", "primal", "dual"}:
+                native.setOptionValue("solver", "simplex")
+                if method != "simplex":
+                    native.setOptionValue("simplex_strategy", 4 if method == "primal" else 1)
+            else:
+                native.setOptionValue("solver", method)
+        lp = highspy.HighsLp()
+        lp.num_col_, lp.num_row_ = len(cost), len(row_lower)
+        lp.col_cost_, lp.col_lower_, lp.col_upper_ = cost, lower, upper
+        lp.row_lower_, lp.row_upper_ = row_lower, row_upper
+        lp.a_matrix_.format_ = highspy.MatrixFormat.kColwise
+        lp.a_matrix_.start_, lp.a_matrix_.index_, lp.a_matrix_.value_ = starts, indices, values
+        if native.passModel(lp) == highspy.HighsStatus.kError:
+            raise pulp.PulpSolverError(f"HiGHS rejected {role} matrix")
+        if mip:
+            flag = highspy.HighsVarType.kInteger.value
+            native.changeColsIntegrality(len(integer_columns), integer_columns,
+                                         np.full(len(integer_columns), flag, dtype=np.uint8))
+        if time_limit is not None:
+            remaining = time_limit - (perf_counter() - begin)
+            if remaining <= 0:
+                timing.build_time = perf_counter() - begin
+                return SparseResult("time_limit")
+            native.setOptionValue("time_limit", remaining)
+        timing.build_time = perf_counter() - begin
+        solver_start = perf_counter()
+        native.run()
+        timing.solver_time = perf_counter() - solver_start
+        status = native.getModelStatus()
+        if status == highspy.HighsModelStatus.kModelEmpty:
+            return SparseResult("optimal", 0.0, 0.0, np.zeros(len(cost)), np.zeros(len(row_lower)))
+        labels = {highspy.HighsModelStatus.kOptimal: "optimal",
+                  highspy.HighsModelStatus.kInfeasible: "infeasible",
+                  highspy.HighsModelStatus.kUnbounded: "unbounded",
+                  highspy.HighsModelStatus.kUnboundedOrInfeasible: "unbounded_or_infeasible",
+                  highspy.HighsModelStatus.kTimeLimit: "time_limit"}
+        if status not in labels:
+            raise pulp.PulpSolverError(f"{role}: HiGHS returned {status.name}")
+        info, solution = native.getInfo(), native.getSolution()
+        objective = float(native.getObjectiveValue()) if solution.value_valid else None
+        if objective is not None and not isfinite(objective):
+            objective = None
+        if mip and info.valid and isfinite(info.mip_dual_bound):
+            bound = float(info.mip_dual_bound)
+        else:
+            bound = objective if labels[status] == "optimal" else None
+        return SparseResult(labels[status], objective, bound,
+                            np.array(solution.col_value) if solution.value_valid else None,
+                            np.array(solution.row_dual) if solution.dual_valid and not mip else None,
+                            max(0, info.simplex_iteration_count) + max(0, info.ipm_iteration_count),
+                            max(0, info.mip_node_count) if mip else 0)
