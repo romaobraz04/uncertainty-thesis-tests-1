@@ -232,7 +232,8 @@ def _metadata_run(results, commit):
                  radius_values=RADII, tightness_values=TIGHTNESS, penalty_multipliers=PENALTIES,
                  pilot_limit=PILOT_LIMIT, baseline_median_gate=MEDIAN_LIMIT, phase_a_limit=A_LIMIT, phase_b_limit=B_LIMIT,
                  threads=THREADS, clock_tolerance_seconds=CLOCK_TOLERANCE_SECONDS, acceptance_tolerance=MATCH_TOLERANCE,
-                 phase_a_direct_lp="HiGHS IPM", phase_a_cg_lp="HiGHS IPM", phase_a_benders_lp="HiGHS dual simplex",
+                 solver_api="Native highspy with sparse CSC input", phase_a_direct_lp="HiGHS IPM",
+                 phase_a_cg_lp="HiGHS IPM", phase_a_benders_lp="HiGHS dual simplex",
                  cg_pricing_tolerance=PRICING_TOLERANCE, kkt_support_tolerance=KKT_SUPPORT_TOLERANCE,
                  cg_stagnation_tolerance=STAGNATION_TOLERANCE, benders_gap=BENDERS_RELATIVE_GAP,
                  branch_gap=BRANCH_RELATIVE_GAP, branch_integrality_tolerance=INTEGRAL_TOLERANCE, branch_node_limit=NODE_LIMIT,
@@ -284,7 +285,19 @@ def _summaries(results):
                 regret=float(r["objective"])-float(base["objective"])
             paired.append({**{k:r[k] for k in KEY}, "baseline":base_method, "baseline_status":base["status"],
                            "method_status":r["status"], "baseline_time":base["time"], "method_time":r["time"],
+                           "baseline_objective":base["objective"], "method_objective":r["objective"],
+                           "baseline_gap":base["gap"], "method_gap":r["gap"],
                            "paired_speedup":ratio, "objective_regret":regret})
+            if r["phase"] == "A" and r["method"] == "cg":
+                benders = indexed.get(tuple(r[k] for k in KEY if k!="method") + ("benders",))
+                if benders is not None:
+                    b_ratio = (float(benders["time"])/float(r["time"])
+                               if r["status"] == benders["status"] == "optimal" else None)
+                    b_regret = (float(r["objective"]) - float(benders["objective"])
+                                if benders["status"] == "optimal" and r["objective"] else None)
+                    paired.append({**paired[-1], "baseline":"benders", "baseline_status":benders["status"],
+                                   "baseline_time":benders["time"], "baseline_objective":benders["objective"],
+                                   "baseline_gap":benders["gap"], "paired_speedup":b_ratio, "objective_regret":b_regret})
         if paired:
             _write(results / f"paired_{filename}.csv", list(paired[0]), paired)
 

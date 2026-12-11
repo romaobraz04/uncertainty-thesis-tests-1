@@ -1,0 +1,10 @@
+phase,n,N,seed,pilot_limit,median_limit,status,time,decision,reason
+B,10,50,1,120.0,300.0,optimal,14.624012000043876,keep,baseline certified
+B,10,100,1,120.0,300.0,optimal,12.069496200012509,keep,baseline certified
+B,10,200,1,120.0,300.0,time_limit,120.32152820000192,drop,baseline not certified under pilot
+B,20,50,1,120.0,300.0,time_limit,133.99419400002807,drop,baseline not certified under pilot
+B,20,100,1,120.0,300.0,time_limit,134.27127079997445,drop,baseline not certified under pilot
+B,20,200,1,120.0,300.0,time_limit,121.88133990002098,drop,baseline not certified under pilot
+B,40,50,1,120.0,300.0,time_limit,121.83604439999908,drop,baseline not certified under pilot
+B,40,100,1,120.0,300.0,time_limit,124.05883879994508,drop,baseline not certified under pilot
+B,40,200,1,120.0,300.0,time_limit,139.62297359999502,drop,baseline not certified under pilot

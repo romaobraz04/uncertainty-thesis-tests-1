@@ -163,6 +163,7 @@ def solve_sparse(cost, lower, upper, row_lower, row_upper, starts, indices, valu
     integer_columns = np.asarray(() if integer_columns is None else integer_columns, dtype=np.int32)
     mip = bool(integer_columns.size)
     with profile_call(role) as timing:
+        build_start = perf_counter()
         native = highspy.Highs()
         native.setOptionValue("output_flag", False)
         for key, value in {**TOLERANCES, **SOLVER_OPTIONS, "threads": THREADS}.items():
@@ -189,10 +190,10 @@ def solve_sparse(cost, lower, upper, row_lower, row_upper, starts, indices, valu
         if time_limit is not None:
             remaining = time_limit - (perf_counter() - begin)
             if remaining <= 0:
-                timing.build_time = perf_counter() - begin
+                timing.build_time = perf_counter() - build_start
                 return SparseResult("time_limit")
             native.setOptionValue("time_limit", remaining)
-        timing.build_time = perf_counter() - begin
+        timing.build_time = perf_counter() - build_start
         solver_start = perf_counter()
         native.run()
         timing.solver_time = perf_counter() - solver_start

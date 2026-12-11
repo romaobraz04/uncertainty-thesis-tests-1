@@ -220,5 +220,202 @@
     "ccg_initial_scenario_index": 0,
     "reduced_solve": "Solve one explicit scenario master and evaluate all full-set scenarios with reusable LPs.",
     "runtime": "Includes selection, solve and full-set evaluation. Common sample generation is excluded. Active-set discovery is also recorded and added in a separate total."
+  },
+  "git_commit": "e5a7fce25f8fb3bb2ed29ad0cd7fefb1d68b7a27",
+  "newsvendor": {
+    "upstream_commit": "046e04dcf14763fe1fee22bf562502895fd2d638",
+    "repository": "romaobraz04/uncertainty-thesis-tests-1",
+    "phase_a_sizes": [
+      [
+        10,
+        25
+      ],
+      [
+        10,
+        50
+      ],
+      [
+        10,
+        500
+      ],
+      [
+        20,
+        20
+      ],
+      [
+        20,
+        100
+      ]
+    ],
+    "phase_b_sizes": [
+      [
+        10,
+        50
+      ],
+      [
+        10,
+        100
+      ],
+      [
+        10,
+        200
+      ],
+      [
+        20,
+        50
+      ],
+      [
+        20,
+        100
+      ],
+      [
+        20,
+        200
+      ],
+      [
+        40,
+        50
+      ],
+      [
+        40,
+        100
+      ],
+      [
+        40,
+        200
+      ]
+    ],
+    "phase_a_seeds": [
+      1,
+      2,
+      3
+    ],
+    "phase_b_seeds": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "phase_a_reference": "Prefixes of the authors' 500-scenario instances, data/1-10. Radius from the middle B grid value.",
+    "radius_values": [
+      1.0,
+      2.0,
+      5.0
+    ],
+    "tightness_values": [
+      0.4,
+      0.7,
+      1.0
+    ],
+    "penalty_multipliers": [
+      0.05,
+      0.1,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "pilot_limit": 120.0,
+    "baseline_median_gate": 300.0,
+    "phase_a_limit": 600.0,
+    "phase_b_limit": 1800.0,
+    "threads": 1,
+    "clock_tolerance_seconds": 2.0,
+    "acceptance_tolerance": 1e-06,
+    "solver_api": "Native highspy with sparse CSC input",
+    "phase_a_direct_lp": "HiGHS IPM",
+    "phase_a_cg_lp": "HiGHS IPM",
+    "phase_a_benders_lp": "HiGHS dual simplex",
+    "cg_pricing_tolerance": 1e-08,
+    "kkt_support_tolerance": 1e-08,
+    "cg_stagnation_tolerance": 1e-10,
+    "benders_gap": 1e-08,
+    "branch_gap": 1e-09,
+    "branch_integrality_tolerance": 1e-09,
+    "branch_node_limit": 10000,
+    "extension_stream": 745,
+    "listing_range": [
+      0.5,
+      2.0
+    ],
+    "space_range": [
+      0.8,
+      1.2
+    ],
+    "base_shortage_range": [
+      0.25,
+      1.25
+    ],
+    "oos": {
+      "draws": 10000,
+      "tail_fraction": 0.05,
+      "training_box_fraction": 0.9,
+      "correlated_common_uniform_probability": 0.65,
+      "mean_shift_fractions": [
+        0.25,
+        0.95
+      ],
+      "shifted_pareto_shape": 2.5,
+      "shifted_pareto_min_fraction": 0.45,
+      "outside_box_fractions": [
+        1.05,
+        1.35
+      ],
+      "seed_namespace": 41863,
+      "membership_tolerance": 1e-09,
+      "samplers": [
+        "generating",
+        "correlated",
+        "mean_shift",
+        "shifted_pareto",
+        "outside_box"
+      ],
+      "profit_std_ddof": 0,
+      "stockout_rate": "fraction of draw-item pairs with unmet demand across all items",
+      "spoilage_rate": "expected unsold units divided by ordered units, zero if no orders",
+      "regret_reference": "largest realized profit among the supplied designs on the same draw",
+      "leftover_cost": "foregone sales revenue for unused inventory at zero salvage",
+      "membership_scope": "exact support exclusions and lower/upper certificates for each empirical test distribution"
+    },
+    "penalty_scope": "One middle-radius, middle-shelf slice per retained size and seed. Base multiplier reuses B0 grid designs.",
+    "measurement_commits": [
+      "c623e500e5ab417ae7494f1d20a4d28385082891",
+      "e284a2a9e94dc381a114d3b347307549a5dac6f5",
+      "e5a7fce25f8fb3bb2ed29ad0cd7fefb1d68b7a27"
+    ]
+  },
+  "newsvendor_oos": {
+    "draws": 10000,
+    "tail_fraction": 0.05,
+    "training_box_fraction": 0.9,
+    "correlated_common_uniform_probability": 0.65,
+    "mean_shift_fractions": [
+      0.25,
+      0.95
+    ],
+    "shifted_pareto_shape": 2.5,
+    "shifted_pareto_min_fraction": 0.45,
+    "outside_box_fractions": [
+      1.05,
+      1.35
+    ],
+    "seed_namespace": 41863,
+    "membership_tolerance": 1e-09,
+    "samplers": [
+      "generating",
+      "correlated",
+      "mean_shift",
+      "shifted_pareto",
+      "outside_box"
+    ],
+    "profit_std_ddof": 0,
+    "stockout_rate": "fraction of draw-item pairs with unmet demand across all items",
+    "spoilage_rate": "expected unsold units divided by ordered units, zero if no orders",
+    "regret_reference": "largest realized profit among the supplied designs on the same draw",
+    "leftover_cost": "foregone sales revenue for unused inventory at zero salvage",
+    "membership_scope": "exact support exclusions and lower/upper certificates for each empirical test distribution",
+    "evaluation_commit": "e5a7fce25f8fb3bb2ed29ad0cd7fefb1d68b7a27",
+    "comparator_radius": 0.0,
+    "dr_tie_tolerance": 1e-06
   }
 }
