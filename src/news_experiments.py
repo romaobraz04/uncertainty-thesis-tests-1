@@ -28,7 +28,7 @@ from .solvers import solve_sparse
 
 ROOT = Path(__file__).resolve().parents[1]
 VENDOR_COMMIT = "046e04dcf14763fe1fee22bf562502895fd2d638"
-A_SIZES = ((10, 50), (10, 500), (20, 100))
+A_SIZES = ((10, 25), (10, 50), (10, 500), (20, 20), (20, 100))
 B_SIZES = tuple(product((10, 20, 40), (50, 100, 200)))
 A_SEEDS = (1, 2, 3)
 B_SEEDS = (1, 2, 3, 4, 5)
@@ -104,7 +104,7 @@ def _execute(key, attempt, reason, limit, commit):
                    z=None if result.z is None else json.dumps(result.z.tolist()))
     except ClockJump as error:
         row.update(status="clock_jump", flag="invalid_timing", error=str(error))
-    except (pulp.PulpSolverError, RuntimeError) as error:
+    except (pulp.PulpSolverError, RuntimeError, ValueError) as error:
         row.update(status="error", flag="failed", error=str(error))
     elapsed = perf_counter() - start
     calls = audit.calls
@@ -195,8 +195,10 @@ def _pilot(pool, results, phase, sizes, commit, retry_flagged):
 
 def _acceptance(results):
     rows = _effective(_read(results / "replication.csv"))
+    retained = {(int(row["n"]), int(row["N"])) for row in _read(results / "news_size_decisions_a.csv")
+                if row["decision"] == "keep"}
     checks = []
-    for n, N in A_SIZES:
+    for n, N in sorted(retained):
         for seed in A_SEEDS:
             prefix = tuple(str(value) for value in ("A", n, N, seed, RADII[1], "", 1.0))
             direct, cg = (rows.get((*prefix, method), {}) for method in ("direct", "cg"))
@@ -206,8 +208,9 @@ def _acceptance(results):
             verdict = "inconclusive" if relative is None else "pass" if relative <= MATCH_TOLERANCE else "fail"
             checks.append(dict(n=n, N=N, seed=seed, direct_objective=d, cg_objective=c,
                                relative_difference=relative, tolerance=MATCH_TOLERANCE, verdict=verdict))
-    _write(results / "replication_acceptance.csv", list(checks[0]), checks)
-    return all(row["verdict"] == "pass" for row in checks)
+    fields = ("n", "N", "seed", "direct_objective", "cg_objective", "relative_difference", "tolerance", "verdict")
+    _write(results / "replication_acceptance.csv", fields, checks)
+    return len(retained) >= 3 and all(row["verdict"] == "pass" for row in checks)
 
 
 def _metadata_run(results, commit):

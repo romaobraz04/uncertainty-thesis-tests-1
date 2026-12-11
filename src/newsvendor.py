@@ -80,7 +80,8 @@ def load_news_instance(path: Path | str, *, radius: float, sample_count: int | N
     with Path(path).open(encoding="utf-8") as source:
         revenue = np.fromstring(source.readline(), sep=" ")
         upper = np.fromstring(source.readline(), sep=" ")
-        samples = np.loadtxt(source, ndmin=2).T
+        # Some archives append separate out-of-sample draws after these item rows.
+        samples = np.loadtxt(source, ndmin=2, max_rows=len(revenue)).T
     n = len(revenue)
     if samples.shape[1] != n:
         raise ValueError("one demand row per item is required in the instance file")

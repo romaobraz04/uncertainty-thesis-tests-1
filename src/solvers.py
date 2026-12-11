@@ -207,7 +207,8 @@ def solve_sparse(cost, lower, upper, row_lower, row_upper, starts, indices, valu
         if status not in labels:
             raise pulp.PulpSolverError(f"{role}: HiGHS returned {status.name}")
         info, solution = native.getInfo(), native.getSolution()
-        objective = float(native.getObjectiveValue()) if solution.value_valid else None
+        primal_feasible = solution.value_valid and info.primal_solution_status == highspy.kSolutionStatusFeasible
+        objective = float(native.getObjectiveValue()) if primal_feasible else None
         if objective is not None and not isfinite(objective):
             objective = None
         if mip and info.valid and isfinite(info.mip_dual_bound):
@@ -215,7 +216,7 @@ def solve_sparse(cost, lower, upper, row_lower, row_upper, starts, indices, valu
         else:
             bound = objective if labels[status] == "optimal" else None
         return SparseResult(labels[status], objective, bound,
-                            np.array(solution.col_value) if solution.value_valid else None,
+                            np.array(solution.col_value) if primal_feasible else None,
                             np.array(solution.row_dual) if solution.dual_valid and not mip else None,
                             max(0, info.simplex_iteration_count) + max(0, info.ipm_iteration_count),
                             max(0, info.mip_node_count) if mip else 0)
